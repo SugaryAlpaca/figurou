@@ -12,10 +12,16 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import com.figurou.app.ui.AudioScreen
 import com.figurou.app.ui.AuroraBackground
+import com.figurou.app.ui.BottomTabs
 import com.figurou.app.ui.CreatorScreen
 import com.figurou.app.ui.FigurouTheme
 import com.figurou.app.ui.HomeScreen
@@ -48,33 +54,50 @@ fun App(vm: AppViewModel) {
         vm.screen = if (s is Screen.Create && s.packId != null) Screen.Pack(s.packId) else Screen.Home
     }
 
+    // A barra de abas só aparece nas duas telas principais.
+    val showTabs = vm.screen == Screen.Home || vm.screen == Screen.Audio
+
     AuroraBackground {
-        AnimatedContent(
-            targetState = vm.screen,
-            transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(160)) },
-            label = "nav",
-        ) { s ->
-            when (s) {
-                Screen.Home -> HomeScreen(
-                    packs = packs,
-                    fileOf = vm::fileOf,
-                    onMode = { vm.screen = Screen.Create(it) },
-                    onPack = { vm.screen = Screen.Pack(it) },
-                )
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                AnimatedContent(
+                    targetState = vm.screen,
+                    modifier = Modifier.fillMaxSize(),
+                    transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(160)) },
+                    label = "nav",
+                ) { s ->
+                    when (s) {
+                        Screen.Home -> HomeScreen(
+                            packs = packs,
+                            fileOf = vm::fileOf,
+                            onMode = { vm.screen = Screen.Create(it) },
+                            onPack = { vm.screen = Screen.Pack(it) },
+                        )
 
-                is Screen.Create -> CreatorScreen(
-                    vm = vm,
-                    mode = s.mode,
-                    packId = s.packId,
-                    onBack = { vm.screen = if (s.packId != null) Screen.Pack(s.packId) else Screen.Home },
-                    onSaved = { vm.screen = Screen.Pack(it) },
-                )
+                        Screen.Audio -> AudioScreen(vm.audio)
 
-                is Screen.Pack -> PackScreen(
-                    vm = vm,
-                    packId = s.id,
-                    onBack = { vm.screen = Screen.Home },
-                    onAdd = { vm.screen = Screen.Create(it, s.id) },
+                        is Screen.Create -> CreatorScreen(
+                            vm = vm,
+                            mode = s.mode,
+                            packId = s.packId,
+                            onBack = { vm.screen = if (s.packId != null) Screen.Pack(s.packId) else Screen.Home },
+                            onSaved = { vm.screen = Screen.Pack(it) },
+                        )
+
+                        is Screen.Pack -> PackScreen(
+                            vm = vm,
+                            packId = s.id,
+                            onBack = { vm.screen = Screen.Home },
+                            onAdd = { vm.screen = Screen.Create(it, s.id) },
+                        )
+                    }
+                }
+            }
+            if (showTabs) {
+                BottomTabs(
+                    audioSelected = vm.screen == Screen.Audio,
+                    onFigurou = { vm.screen = Screen.Home },
+                    onAudiou = { vm.screen = Screen.Audio },
                 )
             }
         }

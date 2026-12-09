@@ -20,6 +20,7 @@ object Fig {
 
     val Brand: Brush = Brush.linearGradient(listOf(Violet, Pink, Orange))
     val WhatsApp: Brush = Brush.linearGradient(listOf(WaGreen1, WaGreen2))
+    val AudioBrand: Brush = Brush.linearGradient(listOf(Teal, Sky, Violet))
 }
 
 @Composable

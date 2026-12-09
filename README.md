@@ -9,6 +9,19 @@ App Android que transforma fotos e vídeos em figurinhas do WhatsApp e adiciona 
 - **Vídeo animado**: usa um trecho de até 5 s de um vídeo.
 - **Preparar figurinha com áudio**: mantém o som original ou usa uma faixa M4A/AAC e salva um vídeo curto em `Movies/Figurou` para finalizar como Sound Sticker no editor do WhatsApp.
 - Organiza tudo em pacotes e tem o botão **Adicionar ao WhatsApp** (WhatsApp e WhatsApp Business).
+- **Audiou**: converte vídeo em áudio, com corte e fade (veja a seção abaixo).
+
+## Audiou: vídeo em áudio
+
+Na barra de baixo do app há duas abas: **Figurou** (figurinhas) e **Audiou** (ferramenta de áudio).
+
+1. Abra a aba **Audiou** e escolha um vídeo (ou um arquivo de áudio) do celular.
+2. O app extrai o som e mostra a forma de onda.
+3. Arraste as duas pontas pra **cortar**, e use os botões −/+ pra acertar o ponto de corte de 0,1 em 0,1 s.
+4. Ajuste **fade in** e **fade out** (até 10 s). A onda mostra o degradê e o botão **Ouvir prévia** toca o trecho já com os fades.
+5. Escolha o formato (**M4A/AAC** em 128, 192 ou 256 kbps, ou **WAV**) e toque em **Salvar áudio**.
+
+O arquivo vai para `Música/Audiou` (precisa de Android 10 ou superior) e dá pra compartilhar direto na hora.
 
 ## Regras do WhatsApp que o app já cuida
 

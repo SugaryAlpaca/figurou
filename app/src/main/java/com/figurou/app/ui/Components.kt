@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -177,6 +178,49 @@ fun FigChip(label: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Fig.Brand else Brush.linearGradient(listOf(Color(0x1FFFFFFF), Color(0x1FFFFFFF))))
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )
+}
+
+/** Barra de abas de baixo: troca entre o Figurou (figurinhas) e o Audiou (vídeo em áudio). */
+@Composable
+fun BottomTabs(audioSelected: Boolean, onFigurou: () -> Unit, onAudiou: () -> Unit) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp)
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(Color(0xE617102B))
+                .border(1.dp, Color(0x33FFFFFF), CircleShape)
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            TabItem("✦  Figurou", !audioSelected, Fig.Brand, Modifier.weight(1f), onFigurou)
+            TabItem("🎧  Audiou", audioSelected, Fig.AudioBrand, Modifier.weight(1f), onAudiou)
+        }
+    }
+}
+
+@Composable
+private fun TabItem(label: String, selected: Boolean, brush: Brush, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier = modifier
+            .pressScale(onClick)
+            .clip(CircleShape)
+            .then(if (selected) Modifier.background(brush) else Modifier)
+            .padding(vertical = 13.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (selected) Color.White else Fig.TextDim,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+            fontSize = 16.sp,
+        )
+    }
 }
 
 @Composable
