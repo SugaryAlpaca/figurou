@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import com.figurou.app.util.FileNames
 import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
@@ -38,6 +39,7 @@ class AudioSource(
 )
 
 class ExportOptions(
+    val fileName: String,
     val startMs: Long,
     val endMs: Long,
     val fadeInMs: Long,
@@ -141,14 +143,13 @@ object AudioEngine {
         }
         if (o.endMs - o.startMs < 200L) throw AudioToolException("O trecho escolhido é curto demais.")
 
-        val base = source.name.substringBeforeLast('.')
-            .replace(Regex("[^\\p{L}\\p{N} _-]"), "")
-            .trim()
+        // Nome escolhido pelo usuário; se vier vazio, cai no nome do arquivo original.
+        val base = FileNames.sanitize(o.fileName)
+            .ifBlank { FileNames.sanitize(source.name.substringBeforeLast('.')) }
             .ifBlank { "audio" }
-            .take(60)
 
         val values = ContentValues().apply {
-            put(MediaStore.Audio.Media.DISPLAY_NAME, "$base - Audiou.${o.format.ext}")
+            put(MediaStore.Audio.Media.DISPLAY_NAME, "$base.${o.format.ext}")
             put(MediaStore.Audio.Media.MIME_TYPE, o.format.mime)
             put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/Audiou")
             put(MediaStore.Audio.Media.IS_PENDING, 1)

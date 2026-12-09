@@ -20,8 +20,25 @@ Na barra de baixo do app há duas abas: **Figurou** (figurinhas) e **Audiou** (f
 3. Arraste as duas pontas pra **cortar**, e use os botões −/+ pra acertar o ponto de corte de 0,1 em 0,1 s.
 4. Ajuste **fade in** e **fade out** (até 10 s). A onda mostra o degradê e o botão **Ouvir prévia** toca o trecho já com os fades.
 5. Escolha o formato (**M4A/AAC** em 128, 192 ou 256 kbps, ou **WAV**) e toque em **Salvar áudio**.
+6. Uma janela pergunta o **nome do arquivo**: dá pra trocar antes de salvar.
 
 O arquivo vai para `Música/Audiou` (precisa de Android 10 ou superior) e dá pra compartilhar direto na hora.
+
+## Baixou: baixar vídeos
+
+Terceira aba da barra de baixo. Usa o [yt-dlp](https://github.com/yt-dlp/yt-dlp) embutido no app (via [youtubedl-android](https://github.com/yausername/youtubedl-android)) e o ffmpeg pra juntar vídeo e áudio.
+
+1. Cole o link de um vídeo do **YouTube**, **TikTok** ou **Instagram** (o botão **Colar** já busca).
+2. Confira título e miniatura, e escolha **Vídeo** (Melhor, 1080p, 720p, 480p) ou **Só áudio** (M4A ou MP3).
+3. Toque em **Baixar** e escolha o **nome do arquivo**.
+
+Vídeos ficam em `Filmes/Baixou` e áudios em `Música/Baixou`. O download continua se você trocar de aba, mas mantenha o app aberto.
+
+Limitações conhecidas:
+- Os sites mudam o tempo todo. Se parar de funcionar, toque em **Atualizar motor de download**.
+- O **YouTube** passou a exigir um motor de JavaScript externo pra liberar todos os formatos. No Android isso não está disponível, então o YouTube pode oferecer menos qualidade ou falhar.
+- O **Instagram** costuma exigir login; vídeos que pedem login não baixam.
+- O APK ficou bem maior (inclui yt-dlp, Python e ffmpeg) e só instala em celulares ARM (praticamente todos).
 
 ## Regras do WhatsApp que o app já cuida
 

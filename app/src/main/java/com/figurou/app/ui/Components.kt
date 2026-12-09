@@ -16,10 +16,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,11 +30,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -182,7 +190,7 @@ fun FigChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 /** Barra de abas de baixo: troca entre o Figurou (figurinhas) e o Audiou (vídeo em áudio). */
 @Composable
-fun BottomTabs(audioSelected: Boolean, onFigurou: () -> Unit, onAudiou: () -> Unit) {
+fun BottomTabs(current: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -198,8 +206,9 @@ fun BottomTabs(audioSelected: Boolean, onFigurou: () -> Unit, onAudiou: () -> Un
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            TabItem("✦  Figurou", !audioSelected, Fig.Brand, Modifier.weight(1f), onFigurou)
-            TabItem("🎧  Audiou", audioSelected, Fig.AudioBrand, Modifier.weight(1f), onAudiou)
+            TabItem("✦ Figurou", current == 0, Fig.Brand, Modifier.weight(1f)) { if (enabled) onSelect(0) }
+            TabItem("🎧 Audiou", current == 1, Fig.AudioBrand, Modifier.weight(1f)) { if (enabled) onSelect(1) }
+            TabItem("⬇ Baixou", current == 2, Fig.DownloadBrand, Modifier.weight(1f)) { if (enabled) onSelect(2) }
         }
     }
 }
@@ -218,9 +227,76 @@ private fun TabItem(label: String, selected: Boolean, brush: Brush, modifier: Mo
             text = label,
             color = if (selected) Color.White else Fig.TextDim,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-            fontSize = 16.sp,
+            fontSize = 14.sp,
+            maxLines = 1,
         )
     }
+}
+
+/** Campo de texto no estilo do app. */
+@Composable
+fun FigTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    suffix: String? = null,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        placeholder = { Text(placeholder, color = Fig.TextDim) },
+        suffix = if (suffix != null) ({ Text(suffix, color = Fig.TextDim) }) else null,
+        shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Fig.Pink,
+            unfocusedBorderColor = Color(0x33FFFFFF),
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            cursorColor = Fig.Pink,
+        ),
+        modifier = modifier,
+    )
+}
+
+/** Janela "Salvar como…": deixa mudar o nome com que o arquivo vai ser salvo. */
+@Composable
+fun NameDialog(
+    title: String,
+    name: String,
+    ext: String,
+    confirm: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf(name) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                Text("Nome do arquivo", color = Fig.TextDim, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                FigTextField(
+                    value = text,
+                    onValueChange = { text = it.take(80) },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = "Nome",
+                    suffix = ".$ext",
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank()) {
+                Text(confirm, color = Fig.Pink, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar", color = Fig.TextDim) }
+        },
+        containerColor = Color(0xFF1B1430),
+    )
 }
 
 @Composable

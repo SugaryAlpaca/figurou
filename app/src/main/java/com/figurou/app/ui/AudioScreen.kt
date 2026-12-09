@@ -4,6 +4,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -102,9 +103,15 @@ fun AudioScreen(st: AudioToolState) {
     var progress by remember { mutableFloatStateOf(0f) }
     var saved by remember { mutableStateOf<Uri?>(null) }
     var exportJob by remember { mutableStateOf<Job?>(null) }
+    var askName by remember { mutableStateOf(false) }
     val preview = remember { PreviewHolder() }
 
     DisposableEffect(Unit) { onDispose { preview.release() } }
+
+    // Enquanto lê ou salva, trava a barra de abas e o botão voltar pra não cancelar sem querer.
+    LaunchedEffect(loading, exporting) { st.busy = loading || exporting }
+    DisposableEffect(Unit) { onDispose { st.busy = false } }
+    BackHandler(enabled = loading || exporting) { }
 
     fun friendly(e: Exception): String =
         if (e is AudioToolException) e.message ?: "Algo deu errado."
@@ -186,6 +193,7 @@ fun AudioScreen(st: AudioToolState) {
         val end = st.endMs.coerceIn(start, dur)
         val maxFade = minOf(MAX_FADE_MS, (end - start) / 2f)
         val opts = ExportOptions(
+            fileName = st.fileName,
             startMs = start.toLong(),
             endMs = end.toLong(),
             fadeInMs = st.fadeInMs.coerceAtMost(maxFade).toLong(),
@@ -232,7 +240,7 @@ fun AudioScreen(st: AudioToolState) {
                     previewing = previewing,
                     playheadMs = playheadMs,
                     onPreview = { previewing = !previewing },
-                    onSave = { startExport() },
+                    onSave = { askName = true },
                     exporting = exporting,
                     modifier = Modifier.weight(1f),
                 )
@@ -279,6 +287,21 @@ fun AudioScreen(st: AudioToolState) {
                 }
             }
         }
+    }
+
+    if (askName) {
+        NameDialog(
+            title = "Salvar áudio como…",
+            name = st.fileName,
+            ext = st.format.ext,
+            confirm = "Salvar",
+            onConfirm = { n ->
+                st.fileName = n
+                askName = false
+                startExport()
+            },
+            onDismiss = { askName = false },
+        )
     }
 
     error?.let { msg ->

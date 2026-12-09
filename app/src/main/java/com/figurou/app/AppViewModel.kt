@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.figurou.app.audio.AudioToolState
+import com.figurou.app.download.DownloadState
 import com.figurou.app.data.StickerPack
 import com.figurou.app.data.StickerRepository
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ enum class Mode { PHOTO_STATIC, PHOTO_ANIMATED, VIDEO_ANIMATED }
 sealed interface Screen {
     data object Home : Screen
     data object Audio : Screen
+    data object Download : Screen
     data class Create(val mode: Mode, val packId: String? = null) : Screen
     data class Pack(val id: String) : Screen
 }
@@ -37,6 +39,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Estado do editor de áudio (aba Audiou). */
     val audio = AudioToolState()
+
+    /** Estado da aba Baixou. Usa o escopo do ViewModel: o download não para ao trocar de aba. */
+    val download = DownloadState(app, viewModelScope)
 
     init {
         refresh()

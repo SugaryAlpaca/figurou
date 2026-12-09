@@ -23,6 +23,7 @@ import com.figurou.app.ui.AudioScreen
 import com.figurou.app.ui.AuroraBackground
 import com.figurou.app.ui.BottomTabs
 import com.figurou.app.ui.CreatorScreen
+import com.figurou.app.ui.DownloadScreen
 import com.figurou.app.ui.FigurouTheme
 import com.figurou.app.ui.HomeScreen
 import com.figurou.app.ui.PackScreen
@@ -55,7 +56,13 @@ fun App(vm: AppViewModel) {
     }
 
     // A barra de abas só aparece nas duas telas principais.
-    val showTabs = vm.screen == Screen.Home || vm.screen == Screen.Audio
+    val tab = when (vm.screen) {
+        Screen.Home -> 0
+        Screen.Audio -> 1
+        Screen.Download -> 2
+        else -> -1
+    }
+    val showTabs = tab >= 0
 
     AuroraBackground {
         Column(Modifier.fillMaxSize()) {
@@ -76,6 +83,8 @@ fun App(vm: AppViewModel) {
 
                         Screen.Audio -> AudioScreen(vm.audio)
 
+                        Screen.Download -> DownloadScreen(vm.download)
+
                         is Screen.Create -> CreatorScreen(
                             vm = vm,
                             mode = s.mode,
@@ -95,9 +104,15 @@ fun App(vm: AppViewModel) {
             }
             if (showTabs) {
                 BottomTabs(
-                    audioSelected = vm.screen == Screen.Audio,
-                    onFigurou = { vm.screen = Screen.Home },
-                    onAudiou = { vm.screen = Screen.Audio },
+                    current = tab,
+                    enabled = !vm.audio.busy,
+                    onSelect = {
+                        vm.screen = when (it) {
+                            1 -> Screen.Audio
+                            2 -> Screen.Download
+                            else -> Screen.Home
+                        }
+                    },
                 )
             }
         }

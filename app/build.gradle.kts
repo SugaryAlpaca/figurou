@@ -12,8 +12,13 @@ android {
         applicationId = "com.figurou.app"
         minSdk = 28
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+
+        // O yt-dlp e o ffmpeg embutidos só existem em ARM; isso também limita o tamanho do APK.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     buildTypes {
@@ -39,6 +44,10 @@ android {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        // O yt-dlp e o ffmpeg são executados a partir de arquivos extraídos.
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 
@@ -59,4 +68,9 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-gif:2.7.0")
+
+    // Baixou: yt-dlp + ffmpeg dentro do app
+    val youtubedlAndroid = "0.18.1"
+    implementation("io.github.junkfood02.youtubedl-android:library:$youtubedlAndroid")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:$youtubedlAndroid")
 }
