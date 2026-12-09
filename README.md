@@ -36,7 +36,7 @@ Vídeos ficam em `Filmes/Baixou` e áudios em `Música/Baixou`. O download conti
 
 Limitações conhecidas:
 - Os sites mudam o tempo todo. Se parar de funcionar, toque em **Atualizar motor de download**.
-- O **YouTube** passou a exigir um motor de JavaScript externo pra liberar todos os formatos. No Android isso não está disponível, então o YouTube pode oferecer menos qualidade ou falhar.
+- O **YouTube** passou a exigir um motor de JavaScript pra liberar todos os formatos. O app já inclui um (QuickJS) e a biblioteca liga ele sozinha, mas o YouTube é o site que mais muda: pode oferecer menos qualidade ou falhar de vez em quando.
 - O **Instagram** costuma exigir login; vídeos que pedem login não baixam.
 - O APK ficou bem maior (inclui yt-dlp, Python e ffmpeg) e só instala em celulares ARM (praticamente todos).
 
