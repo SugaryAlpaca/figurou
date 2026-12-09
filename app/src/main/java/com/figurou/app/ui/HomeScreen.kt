@@ -77,7 +77,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f).height(190.dp),
                     emoji = "🎬",
                     title = "Vídeo animado",
-                    subtitle = "Use um trecho de um vídeo",
+                    subtitle = "Vídeo, recorte e áudio para o WhatsApp",
                     colors = listOf(Fig.Teal, Fig.Sky),
                 ) { onMode(Mode.VIDEO_ANIMATED) }
             }
@@ -86,10 +86,10 @@ fun HomeScreen(
         item {
             GlassCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("🔇", fontSize = 22.sp)
+                    Text("🔊", fontSize = 22.sp)
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "O WhatsApp não toca som em figurinhas, só imagem em movimento.",
+                        "O WhatsApp está liberando figurinhas com som. Prepare o vídeo aqui e finalize no criador de figurinhas do WhatsApp.",
                         color = Fig.TextDim,
                         fontSize = 13.sp,
                         lineHeight = 18.sp,

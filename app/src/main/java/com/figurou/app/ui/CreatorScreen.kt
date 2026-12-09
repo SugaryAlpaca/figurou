@@ -81,6 +81,8 @@ import com.figurou.app.sticker.StickerShape
 import com.figurou.app.sticker.StickerStyle
 import com.figurou.app.sticker.VideoFrames
 import com.figurou.app.sticker.VideoInfo
+import com.figurou.app.sticker.VideoWithAudioExporter
+import com.figurou.app.sticker.WhatsAppLauncher
 import com.figurou.app.sticker.WebpEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -122,6 +124,10 @@ fun CreatorScreen(
     var uri by remember { mutableStateOf<Uri?>(null) }
     var source by remember { mutableStateOf<Bitmap?>(null) }
     var videoInfo by remember { mutableStateOf<VideoInfo?>(null) }
+    var audioUri by remember { mutableStateOf<Uri?>(null) }
+    var exportingSoundSticker by remember { mutableStateOf(false) }
+    var soundStickerReady by remember { mutableStateOf(false) }
+    var exportedSoundVideo by remember { mutableStateOf<Uri?>(null) }
     var framing by remember { mutableStateOf(Framing()) }
     var style by remember { mutableStateOf(StickerStyle()) }
     var effect by remember { mutableStateOf(AnimEffect.PULSE) }
@@ -141,6 +147,9 @@ fun CreatorScreen(
         } else {
             source = null
             videoInfo = null
+            audioUri = null
+            exportedSoundVideo = null
+            soundStickerReady = false
             framing = Framing()
             uri = picked
         }
@@ -149,6 +158,9 @@ fun CreatorScreen(
         if (mode == Mode.VIDEO_ANIMATED) ActivityResultContracts.PickVisualMedia.VideoOnly
         else ActivityResultContracts.PickVisualMedia.ImageOnly
     )
+    val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { picked ->
+        audioUri = picked
+    }
     LaunchedEffect(Unit) { picker.launch(pickRequest) }
 
     // ---- carregar a mídia escolhida ----
@@ -194,6 +206,31 @@ fun CreatorScreen(
         animationSpec = infiniteRepeatable(tween(1280, easing = LinearEasing)),
         label = "phase",
     )
+
+    fun prepareSoundSticker() {
+        val video = uri ?: return
+        if (videoInfo == null) return
+        exportingSoundSticker = true
+        scope.launch {
+            try {
+                val output = withContext(Dispatchers.IO) {
+                    VideoWithAudioExporter.exportToGallery(
+                        context = ctx,
+                        videoUri = video,
+                        audioUri = audioUri,
+                        startMs = startMs.toLong(),
+                        durationMs = (durS * 1000f).toLong(),
+                    )
+                }
+                exportedSoundVideo = output
+                soundStickerReady = true
+            } catch (e: Exception) {
+                error = e.message ?: "Não consegui preparar o vídeo com áudio."
+            } finally {
+                exportingSoundSticker = false
+            }
+        }
+    }
 
     fun create() {
         val src = source ?: return
@@ -353,6 +390,36 @@ fun CreatorScreen(
                         }
                     }
 
+                    // ---- áudio para a futura figurinha sonora do WhatsApp ----
+                    if (mode == Mode.VIDEO_ANIMATED) {
+                        Section("Áudio da figurinha") {
+                            Text(
+                                if (audioUri == null) {
+                                    "Será usado o áudio original do vídeo."
+                                } else {
+                                    "Áudio personalizado selecionado. Ele substituirá o som original."
+                                },
+                                color = Fig.TextDim,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FigChip("Escolher áudio M4A", audioUri != null) {
+                                    audioPicker.launch("audio/*")
+                                }
+                                if (audioUri != null) {
+                                    FigChip("Usar som do vídeo", false) { audioUri = null }
+                                }
+                            }
+                            Text(
+                                "O Figurou prepara um vídeo curto com o áudio. Depois, no WhatsApp, abra Figurinhas → Criar, escolha o vídeo salvo e use o botão de som para finalizar a figurinha.",
+                                color = Fig.TextDim,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                            )
+                        }
+                    }
+
                     // ---- foto animada: efeito ----
                     if (mode == Mode.PHOTO_ANIMATED) {
                         Section("Efeito") {
@@ -473,18 +540,34 @@ fun CreatorScreen(
                     Spacer(Modifier.height(4.dp))
                 }
 
-                Box(Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 16.dp)) {
+                Column(
+                    Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     GradientButton(
                         text = "Criar figurinha",
                         onClick = { create() },
                         modifier = Modifier.fillMaxWidth(),
-                        enabled = !busy && preview != null,
+                        enabled = !busy && !exportingSoundSticker && preview != null,
                     )
+                    if (mode == Mode.VIDEO_ANIMATED) {
+                        TextButton(
+                            onClick = { prepareSoundSticker() },
+                            enabled = !busy && !exportingSoundSticker && videoInfo != null,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            if (exportingSoundSticker) {
+                                CircularProgressIndicator(color = Fig.Pink, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                Text("Preparar figurinha com áudio", color = Fig.Pink, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        if (busy) {
+        if (busy || exportingSoundSticker) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -495,13 +578,46 @@ fun CreatorScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = Fig.Pink)
                     Spacer(Modifier.height(16.dp))
-                    Text("Montando sua figurinha…", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (exportingSoundSticker) "Preparando vídeo com áudio…" else "Montando sua figurinha…",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                    )
                     if (mode == Mode.VIDEO_ANIMATED) {
                         Text("Vídeos podem levar alguns segundos", color = Fig.TextDim, fontSize = 13.sp)
                     }
                 }
             }
         }
+    }
+
+    // ---- vídeo pronto para finalizar como figurinha sonora no WhatsApp ----
+    if (soundStickerReady && exportedSoundVideo != null) {
+        AlertDialog(
+            onDismissRequest = { soundStickerReady = false },
+            title = { Text("Vídeo com áudio pronto!") },
+            text = {
+                Text(
+                    "Salvei em Filmes/Figurou. Agora abra o WhatsApp, entre no criador de figurinhas, escolha esse vídeo e toque no botão de áudio para confirmar o som. A opção de figurinhas sonoras depende da versão/conta do WhatsApp."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    soundStickerReady = false
+                    val whatsapp = WhatsAppLauncher.installedPackage(ctx)
+                    val launchIntent = whatsapp?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+                    if (launchIntent != null) {
+                        ctx.startActivity(launchIntent)
+                    } else {
+                        error = "Não encontrei o WhatsApp instalado neste aparelho. O vídeo continua salvo em Filmes/Figurou."
+                    }
+                }) { Text("Abrir WhatsApp", color = Fig.Pink) }
+            },
+            dismissButton = {
+                TextButton(onClick = { soundStickerReady = false }) { Text("Depois", color = Fig.TextDim) }
+            },
+            containerColor = Color(0xFF1B1430),
+        )
     }
 
     // ---- erro ----
